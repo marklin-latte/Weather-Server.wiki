@@ -65,6 +65,30 @@
 
 不過說實話，這個 homework 會選用 mongodb，只是為了回憶一下 mongodb 的相關知識。
 
+## 資料表結構設計
+
+```
+索引 : {updated_at,city_code}
+
+{String} city - 城市 
+{String} city_code - 城市編號 
+{String} town - 鄉鎮 
+{String} town_code - 鄉鎮篇號
+{Number} maximum_temperature - 最低溫 
+{Number} minimum_temperature - 最高溫 
+{Number} updated_at - 更新時間 
+{Number} deleted_at - 刪除時間 
+```
+根據現階段的需求，最常使用到的查詢為 : 
+
+> 某個時間的某城市的天氣
+
+那這樣基本上有三種選擇 : 
+
+* {updated_at, city_code} : 如果在要求返回結果為要依據時間排序，則此方案是最快的。但是缺點在於未來如果要單純使用 city_code 來查詢，則不會走索引。
+* {city_code, updated_at} : 如果要求返回結果為依據時間排序，它需要使用 memory 在進行一次排序，優點未來可單獨使用 city_code 查詢。但缺點有兩個 updated_at 不會跑索引，且如果 city_code 基數很低例如只有 2 個，則可能會發生跑索引還比較慢。
+* {city_code},{updated_at} : 成本高、性能較差，但是未來使用彈性高。
+
 ## 排程的設計
 
 此專案排程是使用 nodejs multi thread 來進行設計，每一個 task 都會開啟一個 thread 來處理，這有以下幾個好處 : 
